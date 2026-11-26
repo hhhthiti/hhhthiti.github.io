@@ -1,84 +1,70 @@
+import { abrirBanco, gravar, listar } from "./banco.js";
+import { exibirPrevia, prepararFoto } from "./fotos.js";
+import { iniciarMissoes } from "./missoes.js";
+
+const editor = document.querySelector("#editor");
 const formulario = document.querySelector("#formulario");
 const tituloFormulario = document.querySelector("#titulo-formulario");
 const camera = document.querySelector("#camera");
 const arquivo = document.querySelector("#arquivo");
+const previa = document.querySelector("#previa-gato");
 const campoNome = document.querySelector("#nome");
 const campoDescricao = document.querySelector("#descricao");
+const novo = document.querySelector("#novo");
+const primeiroGato = document.querySelector("#primeiro-gato");
 const salvar = document.querySelector("#salvar");
 const cancelar = document.querySelector("#cancelar");
+const fechar = document.querySelector("#fechar");
 const aviso = document.querySelector("#aviso");
+const erroGato = document.querySelector("#erro-gato");
+const dicaGato = document.querySelector("#dica-gato");
 const colecao = document.querySelector("#colecao");
 const vazio = document.querySelector("#vazio");
+const textoVazio = document.querySelector("#texto-vazio");
+const contadorGatos = document.querySelector("#contador-gatos");
 const fotosExibidas = [];
+
+if (location.hostname === "appassets.androidplatform.net") {
+  document.documentElement.classList.add("android");
+}
 
 let banco;
 let gatoEmEdicao;
-
-function abrirBanco() {
-  return new Promise((resolve, reject) => {
-    const pedido = indexedDB.open("pokedex-de-gatos", 1);
-    pedido.onupgradeneeded = () => {
-      pedido.result.createObjectStore("gatos", { keyPath: "id", autoIncrement: true });
-    };
-    pedido.onsuccess = () => resolve(pedido.result);
-    pedido.onerror = () => reject(pedido.error);
-  });
-}
-
-function listarGatos() {
-  return new Promise((resolve, reject) => {
-    const pedido = banco.transaction("gatos").objectStore("gatos").getAll();
-    pedido.onsuccess = () => resolve(pedido.result);
-    pedido.onerror = () => reject(pedido.error);
-  });
-}
-
-function gravarGato(gato) {
-  return new Promise((resolve, reject) => {
-    const transacao = banco.transaction("gatos", "readwrite");
-    const gatos = transacao.objectStore("gatos");
-    const pedido = gato.id ? gatos.put(gato) : gatos.add(gato);
-    transacao.oncomplete = () => resolve(pedido.result);
-    transacao.onabort = () => reject(transacao.error);
-  });
-}
 
 function formatarNumero(id) {
   return "#" + String(id).padStart(3, "0");
 }
 
-function editarGato(gato) {
-  if (salvar.disabled) return;
+function abrirEditor(gato) {
   gatoEmEdicao = gato;
   formulario.reset();
-  tituloFormulario.textContent = `Editar gato ${formatarNumero(gato.id)}`;
-  campoNome.value = gato.nome;
-  campoDescricao.value = gato.descricao;
-  cancelar.hidden = false;
-  aviso.textContent = "A foto atual será mantida se você deixar os campos de foto em branco.";
-  campoNome.focus();
-}
-
-function encerrarEdicao() {
-  gatoEmEdicao = undefined;
-  formulario.reset();
-  tituloFormulario.textContent = "Adicionar gato";
-  cancelar.hidden = true;
+  erroGato.textContent = "";
+  tituloFormulario.textContent = gato ? `Editar gato ${formatarNumero(gato.id)}` : "Adicionar gato";
+  campoNome.value = gato?.nome || "";
+  campoDescricao.value = gato?.descricao || "";
+  dicaGato.textContent = gato ? "Você pode manter a foto atual ou escolher outra." : "Tire uma foto ou escolha uma da galeria.";
+  exibirPrevia(previa, gato?.foto);
+  editor.showModal();
 }
 
 function exibirGatos(gatos) {
-  for (const url of fotosExibidas.splice(0)) {
-    URL.revokeObjectURL(url);
-  }
+  for (const url of fotosExibidas.splice(0)) URL.revokeObjectURL(url);
   colecao.replaceChildren();
-  vazio.textContent = "Ainda não tem nenhum gato por aqui.";
+  contadorGatos.textContent = gatos.length === 1 ? "1 ficha" : `${gatos.length} fichas`;
+  textoVazio.textContent = "Ainda não tem nenhum gato por aqui.";
+  primeiroGato.hidden = false;
   vazio.hidden = gatos.length > 0;
 
   for (const gato of gatos) {
     const ficha = document.createElement("article");
     ficha.className = "gato";
+    const dados = document.createElement("div");
+    dados.className = "gato-dados";
+    const numero = document.createElement("span");
+    numero.className = "numero";
+    numero.textContent = formatarNumero(gato.id);
     const titulo = document.createElement("h3");
-    titulo.textContent = `${formatarNumero(gato.id)} · ${gato.nome || "Gato sem nome"}`;
+    titulo.textContent = gato.nome || "Gato sem nome";
     const foto = document.createElement("img");
     foto.loading = "lazy";
     foto.src = URL.createObjectURL(gato.foto);
@@ -88,95 +74,93 @@ function exibirGatos(gatos) {
     descricao.textContent = gato.descricao;
     const editar = document.createElement("button");
     editar.type = "button";
+    editar.className = "botao discreto";
     editar.textContent = "Editar ficha";
     editar.setAttribute("aria-label", `Editar ficha ${formatarNumero(gato.id)}`);
-    editar.addEventListener("click", () => editarGato(gato));
-    ficha.append(titulo, foto, descricao, editar);
+    editar.addEventListener("click", () => abrirEditor(gato));
+    dados.append(numero, titulo, descricao, editar);
+    ficha.append(foto, dados);
     colecao.append(ficha);
   }
 }
 
-async function validarFoto(foto) {
-  const url = URL.createObjectURL(foto);
-  try {
-    const imagem = new Image();
-    imagem.src = url;
-    await imagem.decode();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+for (const entrada of [camera, arquivo]) {
+  entrada.addEventListener("change", () => {
+    const foto = entrada.files[0];
+    if (!foto) return;
+    (entrada === camera ? arquivo : camera).value = "";
+    erroGato.textContent = "";
+    exibirPrevia(previa, foto);
+  });
 }
 
-camera.addEventListener("change", () => {
-  if (camera.files.length) arquivo.value = "";
+novo.addEventListener("click", () => abrirEditor());
+primeiroGato.addEventListener("click", () => abrirEditor());
+cancelar.addEventListener("click", () => editor.close());
+fechar.addEventListener("click", () => editor.close());
+editor.addEventListener("close", () => exibirPrevia(previa));
+editor.addEventListener("cancel", evento => {
+  if (salvar.disabled) evento.preventDefault();
 });
 
-arquivo.addEventListener("change", () => {
-  if (arquivo.files.length) camera.value = "";
-});
-
-cancelar.addEventListener("click", () => {
-  encerrarEdicao();
-  aviso.textContent = "Edição cancelada.";
-  campoNome.focus();
-});
-
-formulario.addEventListener("submit", async (evento) => {
+formulario.addEventListener("submit", async evento => {
   evento.preventDefault();
+  if (salvar.disabled) return;
   const novoArquivo = camera.files[0] || arquivo.files[0];
   const ficha = {
     ...gatoEmEdicao,
     nome: campoNome.value.trim(),
     descricao: campoDescricao.value.trim(),
-    foto: novoArquivo || gatoEmEdicao?.foto,
   };
 
-  if (!ficha.descricao || !ficha.foto) {
-    aviso.textContent = "Adicione uma foto e escreva uma descrição.";
+  if (!ficha.descricao || (!novoArquivo && !ficha.foto)) {
+    erroGato.textContent = "Adicione uma foto e escreva uma descrição.";
     return;
   }
 
-  salvar.disabled = true;
-  cancelar.disabled = true;
+  const controles = [salvar, cancelar, fechar, camera, arquivo, campoNome, campoDescricao];
+  controles.forEach(controle => { controle.disabled = true; });
   try {
     if (novoArquivo) {
       try {
-        await validarFoto(novoArquivo);
+        ficha.foto = await prepararFoto(novoArquivo, 1440);
       } catch {
-        aviso.textContent = "Essa foto não abriu. Tente uma imagem em formato JPG ou PNG.";
+        erroGato.textContent = "Essa imagem não abriu. Tente escolher um JPG ou PNG.";
         return;
       }
     }
-
     let id;
     try {
-      id = await gravarGato(ficha);
+      id = await gravar(banco, "gatos", ficha, Boolean(ficha.id));
     } catch {
-      aviso.textContent = "Não deu para salvar a ficha neste navegador. Tente novamente.";
+      erroGato.textContent = "Não deu para salvar a ficha. Tente novamente.";
       return;
     }
-
-    encerrarEdicao();
+    editor.close();
     aviso.textContent = `Ficha ${formatarNumero(id)} salva.`;
     try {
-      exibirGatos(await listarGatos());
+      exibirGatos(await listar(banco, "gatos"));
+      const fichaSalva = colecao.querySelector(`[aria-label="Editar ficha ${formatarNumero(id)}"]`);
+      fichaSalva?.focus({ preventScroll: true });
     } catch {
-      aviso.textContent += " Recarregue a página para atualizar a lista.";
+      aviso.textContent += " Recarregue para atualizar o catálogo.";
     }
   } finally {
-    salvar.disabled = false;
-    cancelar.disabled = false;
+    controles.forEach(controle => { controle.disabled = false; });
   }
 });
 
 async function iniciar() {
   try {
     banco = await abrirBanco();
-    exibirGatos(await listarGatos());
-    salvar.disabled = false;
-  } catch {
-    vazio.textContent = "Não foi possível abrir o catálogo neste navegador.";
+    exibirGatos(await listar(banco, "gatos"));
+    novo.disabled = false;
+  } catch (erro) {
+    textoVazio.textContent = erro.message === "Feche outras abas da Pokédex e recarregue."
+      ? erro.message
+      : "Não deu para abrir o catálogo neste aparelho.";
   }
+  iniciarMissoes(banco);
 }
 
 iniciar();

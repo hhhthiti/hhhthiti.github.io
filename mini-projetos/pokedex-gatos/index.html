@@ -3,40 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171122">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Registre gatos, complete a missão fotográfica do dia e colecione brinquedos.">
   <title>Pokédex de gatos</title>
-  <link rel="stylesheet" href="../estilo.css">
-  <script src="pokedex.js" defer></script>
+  <link rel="stylesheet" href="pokedex.css">
+  <script src="pokedex.js" type="module"></script>
 </head>
 <body>
-  <nav><a href="../../#mini-projetos">Voltar ao portfólio</a></nav>
-  <main>
-    <h1>Pokédex de gatos</h1>
-    <p>Viu um gato? Tire uma foto ou escolha uma da galeria e escreva o que quiser sobre ele.</p>
-    <p>As fichas ficam neste navegador. Se você limpar os dados do site, elas serão apagadas.</p>
-    <h2 id="titulo-formulario">Adicionar gato</h2>
-    <form id="formulario" aria-labelledby="titulo-formulario">
-      <fieldset>
-        <legend>Foto</legend>
-        <p><label>Tirar foto no celular
-          <input id="camera" type="file" accept="image/*" capture="environment">
-        </label></p>
-        <p><label>Escolher foto
-          <input id="arquivo" type="file" accept="image/*">
-        </label></p>
-      </fieldset>
-      <p><label>Nome ou apelido (opcional)
-        <input id="nome" type="text" maxlength="80" placeholder="Ex.: Gato da padaria">
-      </label></p>
-      <p><label>Descrição
-        <textarea id="descricao" rows="3" maxlength="1000" required></textarea>
-      </label></p>
-      <button id="salvar" disabled>Salvar gato</button>
-      <button id="cancelar" type="button" hidden>Cancelar edição</button>
-    </form>
-    <p id="aviso" role="status"></p>
-    <h2>Gatos cadastrados</h2>
-    <p id="vazio">Carregando fichas…</p>
-    <div id="colecao"></div>
+  <header class="barra">
+    <div class="largura barra-conteudo">
+      <a class="marca" href="#inicio"><span aria-hidden="true">🐾</span> Pokédex de gatos</a>
+      <a class="voltar" href="../../#mini-projetos" data-web-only>Voltar ao portfólio</a>
+    </div>
+  </header>
+  <main class="largura" id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero-texto">
+        <p class="etiqueta hero-etiqueta"><span aria-hidden="true">✦</span> Diário de aventuras</p>
+        <h1 id="titulo">Pokédex<br>de <em>gatos</em></h1>
+        <p class="chamada">Fotografe os gatos que cruzam seu caminho, cumpra missões e encha a mochila de brinquedos.</p>
+        <div class="acoes">
+          <button class="botao primario" id="novo" type="button" disabled><span aria-hidden="true">+</span> Cadastrar gato</button>
+          <a class="botao secundario" href="#missao">Missão de hoje</a>
+        </div>
+      </div>
+      <div class="hero-ilustra" aria-hidden="true"><img src="gato-novelo.webp" alt="" width="800" height="600"></div>
+    </section>
+
+    <div class="aventura">
+      <section class="painel missao" id="missao" aria-labelledby="titulo-missao">
+        <div class="cabecalho-secao">
+          <div>
+            <p class="etiqueta"><span aria-hidden="true">✦</span> Missão diária</p>
+            <h2 id="titulo-missao">Carregando missão…</h2>
+          </div>
+          <time id="data-missao"></time>
+        </div>
+        <p class="texto-missao" id="dica-missao"></p>
+        <p class="recompensa" id="recompensa"></p>
+        <div id="foto-missao" hidden>
+          <img id="previa-missao" class="miniatura" alt="Prévia da foto da missão" hidden>
+          <div class="acoes" id="seletor-missao">
+            <label class="botao secundario seletor">
+              <span aria-hidden="true">📷</span> Tirar foto
+              <input id="camera-missao" type="file" accept="image/*" capture="environment" aria-label="Tirar foto da missão">
+            </label>
+            <label class="botao discreto seletor">
+              Galeria
+              <input id="arquivo-missao" type="file" accept="image/*" aria-label="Escolher foto da missão">
+            </label>
+          </div>
+          <button class="botao primario confirmar" id="confirmar-missao" type="button" hidden>Confirmar foto</button>
+        </div>
+        <p id="estado-missao" class="estado-missao" role="status"></p>
+      </section>
+
+      <section class="painel mochila" aria-labelledby="titulo-mochila">
+        <div class="cabecalho-secao">
+          <div>
+            <p class="etiqueta"><span aria-hidden="true">✧</span> Colecionáveis</p>
+            <h2 id="titulo-mochila">Minha mochila</h2>
+          </div>
+          <span class="contador" id="contador-itens" aria-label="Tipos de itens desbloqueados">0/3</span>
+        </div>
+        <ul class="itens" id="itens"></ul>
+      </section>
+    </div>
+
+    <section class="catalogo" id="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="cabecalho-secao">
+        <h2 id="titulo-catalogo">Meus gatos</h2>
+        <span class="contador" id="contador-gatos">0 fichas</span>
+      </div>
+      <p id="aviso" role="status"></p>
+      <div class="vazio" id="vazio">
+        <span aria-hidden="true">🐾</span>
+        <p id="texto-vazio">Carregando fichas…</p>
+        <button class="botao secundario" id="primeiro-gato" type="button" hidden>Adicionar primeiro gato</button>
+      </div>
+      <div class="colecao" id="colecao"></div>
+    </section>
   </main>
+
+  <footer class="largura rodape">Fotos, fichas e itens ficam nos dados desta versão da Pokédex.</footer>
+
+  <dialog id="editor" aria-labelledby="titulo-formulario">
+    <div class="cabecalho-secao">
+      <h2 id="titulo-formulario">Adicionar gato</h2>
+      <button class="botao discreto fechar" id="fechar" type="button" aria-label="Fechar editor" autofocus>×</button>
+    </div>
+    <form id="formulario">
+      <img id="previa-gato" class="miniatura" alt="Prévia da foto do gato" hidden>
+      <p id="dica-gato">Tire uma foto ou escolha uma da galeria.</p>
+      <div class="acoes">
+        <label class="botao secundario seletor">
+          <span aria-hidden="true">📷</span> Tirar foto
+          <input id="camera" type="file" accept="image/*" capture="environment" aria-label="Tirar foto do gato">
+        </label>
+        <label class="botao discreto seletor">
+          Galeria
+          <input id="arquivo" type="file" accept="image/*" aria-label="Escolher foto do gato">
+        </label>
+      </div>
+      <label class="campo">Nome ou apelido <span>(opcional)</span>
+        <input id="nome" type="text" maxlength="80" placeholder="Gato da padaria">
+      </label>
+      <label class="campo">Descrição
+        <textarea id="descricao" rows="3" maxlength="1000" placeholder="Onde você viu? O que ele estava fazendo?" required></textarea>
+      </label>
+      <p class="erro" id="erro-gato" role="status"></p>
+      <div class="acoes">
+        <button class="botao primario" id="salvar" type="submit">Salvar gato</button>
+        <button class="botao discreto" id="cancelar" type="button">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+android {
+    namespace 'com.thiagosousa.pokedexgatos'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.thiagosousa.pokedexgatos'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main.assets.srcDir '../mini-projetos/pokedex-gatos'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'com.google.mlkit:image-labeling:17.0.9'
+}
