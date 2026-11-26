@@ -20,3 +20,5 @@ formulario.addEventListener("submit", (evento) => {
   const sorteada = lista[Math.floor(Math.random() * lista.length)];
   resultado.textContent = `Saiu: ${sorteada}!`;
 });
+
+document.querySelector("#sortear").disabled = false;
