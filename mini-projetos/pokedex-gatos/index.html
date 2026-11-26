@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokédex de gatos</title>
+  <link rel="stylesheet" href="../estilo.css">
+  <script src="pokedex.js" defer></script>
+</head>
+<body>
+  <nav><a href="../../#mini-projetos">Voltar ao portfólio</a></nav>
+  <main>
+    <h1>Pokédex de gatos</h1>
+    <p>Viu um gato? Tire uma foto ou escolha uma da galeria e escreva o que quiser sobre ele.</p>
+    <p>As fichas ficam neste navegador. Se você limpar os dados do site, elas serão apagadas.</p>
+    <h2 id="titulo-formulario">Adicionar gato</h2>
+    <form id="formulario" aria-labelledby="titulo-formulario">
+      <fieldset>
+        <legend>Foto</legend>
+        <p><label>Tirar foto no celular
+          <input id="camera" type="file" accept="image/*" capture="environment">
+        </label></p>
+        <p><label>Escolher foto
+          <input id="arquivo" type="file" accept="image/*">
+        </label></p>
+      </fieldset>
+      <p><label>Nome ou apelido (opcional)
+        <input id="nome" type="text" maxlength="80" placeholder="Ex.: Gato da padaria">
+      </label></p>
+      <p><label>Descrição
+        <textarea id="descricao" rows="3" maxlength="1000" required></textarea>
+      </label></p>
+      <button id="salvar" disabled>Salvar gato</button>
+      <button id="cancelar" type="button" hidden>Cancelar edição</button>
+    </form>
+    <p id="aviso" role="status"></p>
+    <h2>Gatos cadastrados</h2>
+    <p id="vazio">Carregando fichas…</p>
+    <div id="colecao"></div>
+  </main>
+</body>
+</html>

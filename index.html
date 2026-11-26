@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f0e8">
-  <meta name="description" content="Portfólio de Thiago dos Santos Sousa. Projetos de tecnologia feitos a partir de problemas reais da logística.">
+  <meta name="description" content="Portfólio de Thiago dos Santos Sousa, com projetos de tecnologia para logística e pequenos projetos pessoais.">
   <title>Thiago dos Santos Sousa — projetos e tecnologia</title>
   <style>
     :root {
@@ -61,6 +61,7 @@
     .project-meta span { color: var(--green); font: 700 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; }
     .project-meta a { text-decoration: none; }
     .project-meta a:hover { color: var(--orange); }
+    .mini-project { grid-template-columns: minmax(0, 1fr) 190px; }
     .skills { display: grid; grid-template-columns: 220px 1fr; gap: 28px; }
     .skills h2 { margin: 0; font: 400 2.2rem/1.1 var(--serif); }
     .skills-copy p { margin: 0 0 19px; color: var(--muted); }
@@ -88,6 +89,8 @@
       .featured-aside { border-left: 0; border-top: 1px solid #ffffff42; padding: 18px 0 0; }
       .project { grid-template-columns: 35px 1fr; gap: 13px; }
       .project-meta { grid-column: 2; flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
+      .mini-project { grid-template-columns: 1fr; }
+      .mini-project .project-meta { grid-column: 1; }
       .about { grid-template-columns: 1fr; gap: 20px; }
       .contact { align-items: flex-start; flex-direction: column; padding: 25px; }
       footer { flex-direction: column; gap: 4px; }
@@ -99,7 +102,7 @@
   <header class="wrap topbar">
     <a class="wordmark" href="#inicio" aria-label="Thiago, início">THIAGO<b>.</b></a>
     <nav aria-label="Navegação principal">
-      <a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a>
+      <a href="#projetos">Projetos</a><a href="#mini-projetos">Mini projetos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a>
     </nav>
   </header>
   <main>
@@ -150,6 +153,34 @@
             <div class="project-meta"><span>Em exploração</span><span>Hardware · Rede</span></div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="mini-projetos" aria-labelledby="mini-projetos-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Projetos pessoais</p>
+          <div><h2 id="mini-projetos-title">Mini projetos</h2><p>Coisas pequenas que fiz para praticar e me divertir.</p></div>
+        </div>
+        <div class="project-list">
+          <article class="project mini-project">
+            <div><h3>Pokédex de gatos</h3><p>Um catálogo dos gatos que encontro por aí. Cada gato ganha um número, uma foto e uma descrição.</p></div>
+            <div class="project-meta"><span>JavaScript</span><a href="mini-projetos/pokedex-gatos/">Abrir Pokédex</a></div>
+          </article>
+          <article class="project mini-project">
+            <div><h3>Calculadora em Python</h3><p>As quatro operações básicas no terminal, com suporte a números decimais.</p></div>
+            <div class="project-meta"><span>Python</span><a href="mini-projetos/calculadora/calculadora.py" download>Baixar calculadora.py</a></div>
+          </article>
+          <article class="project mini-project">
+            <div><h3>Caça ao tesouro</h3><p>Um tesouro está escondido em uma grade. Cada palpite dá uma pista de quente ou frio.</p></div>
+            <div class="project-meta"><span>JavaScript</span><a href="mini-projetos/caca-ao-tesouro/">Jogar Caça ao tesouro</a></div>
+          </article>
+          <article class="project mini-project">
+            <div><h3>Roleta do rolê</h3><p>Coloque suas ideias na lista e sorteie uma. Serve para escolher um filme, um lanche ou o próximo rolê.</p></div>
+            <div class="project-meta"><span>JavaScript</span><a href="mini-projetos/roleta-do-role/">Abrir roleta</a></div>
+          </article>
+        </div>
+        <p><a class="text-link" href="https://github.com/hhhthiti/hhhthiti.github.io/tree/main/mini-projetos">Código e instruções no GitHub</a></p>
       </div>
     </section>
 
